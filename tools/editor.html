@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PatIndex 文章编辑器</title>
+<style>
+:root{color-scheme:light;--ink:#20392c;--muted:#53645b;--line:#c5d2c8;--paper:#f9faf6;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:clamp(24px,6vw,64px) 20px}
+h1{font-size:clamp(1.65rem,4vw,2.4rem);line-height:1.2;margin:0 0 24px}
+label{display:grid;gap:5px;font-weight:650}
+input,select,button{font:inherit;min-width:0}
+input,select{width:100%;border:1px solid var(--line);border-radius:5px;padding:8px 10px;background:var(--white);color:var(--ink)}
+form{display:grid;gap:16px;margin-top:18px;padding:clamp(14px,4vw,24px);border:1px solid var(--line);border-radius:8px;background:var(--white)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;padding-top:4px}
+button{padding:7px 12px;border:1px solid var(--line);border-radius:5px;background:var(--white);color:var(--ink);cursor:pointer}
+button[type=submit]{background:var(--ink);color:var(--white);border-color:var(--ink)}
+button:disabled{opacity:.6;cursor:default}
+small,#status{color:var(--muted);font-weight:400}
+#status{white-space:pre-wrap;overflow-wrap:anywhere}
+#status.error{color:#9b2730}
+@media(max-width:480px){.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>PatIndex 文章编辑器</h1>
+<label>选择要编辑的文章<select id="record" disabled><option value="">新增文章</option></select></label>
+<form id="article">
+  <label>文章标题<input id="title" required></label>
+  <div class="row">
+    <label>主栏目<select id="category" required></select></label>
+    <label>二级任务<select id="sub" required></select></label>
+  </div>
+  <label>公众号链接 <small>可在文章发表后补填</small><input id="wechatUrl" type="url" placeholder="https://mp.weixin.qq.com/s/…"></label>
+  <label>论文原文链接<input id="paperUrl" type="url" required placeholder="https://doi.org/…"></label>
+  <div class="actions">
+    <button id="save" type="submit" disabled>保存</button>
+    <button id="publish" type="button" disabled>提交并推送已保存修改</button>
+  </div>
+</form>
+<p id="status" role="status">正在读取文章索引…</p>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const token = "__EDITOR_TOKEN__";
+let rows = [];
+let revision = "";
+let busy = false;
+
+function status(message, error = false) {
+  byId("status").textContent = message;
+  byId("status").classList.toggle("error", error);
+}
+
+function setBusy(value) {
+  busy = value;
+  for (const id of ["save", "publish", "record"]) byId(id).disabled = value || !revision;
+}
+
+function fillSelect(id, options, placeholder, selected = "") {
+  const select = byId(id);
+  select.replaceChildren(new Option(placeholder, ""));
+  for (const [label, value] of options) select.add(new Option(label, value));
+  select.value = selected;
+}
+
+function fillTasks(selected = "") {
+  const category = byId("category").value;
+  const tasks = new Set(rows.filter(row => row.category === category).map(row => row.sub));
+  fillSelect("sub", [...tasks].map(task => [task, task]), "请选择二级任务", selected);
+}
+
+function showRecord() {
+  const row = rows.find(row => row.file === byId("record").value);
+  for (const id of ["title", "wechatUrl", "paperUrl"]) byId(id).value = row?.[id] ?? "";
+  byId("category").value = row?.category ?? "";
+  fillTasks(row?.sub);
+}
+
+async function request(path, payload) {
+  const options = payload === undefined ? {} : {
+    method: "POST",
+    headers: {"Content-Type": "application/json", "X-PatIndex-Token": token},
+    body: JSON.stringify(payload),
+  };
+  const response = await fetch(path, options);
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || "操作未完成。");
+  return data;
+}
+
+async function load(selected = "") {
+  ({rows, revision} = await request("/articles"));
+  fillSelect("record", rows.map(row => [row.title, row.file]), "新增文章", selected);
+  const categories = [...new Set(rows.map(row => row.category))];
+  fillSelect("category", categories.map(category => [category, category]), "请选择主栏目");
+  showRecord();
+}
+
+async function run(task) {
+  if (busy) return;
+  setBusy(true);
+  try {
+    await task();
+  } catch (error) {
+    status(error.message, true);
+  } finally {
+    setBusy(false);
+  }
+}
+
+byId("record").addEventListener("change", () => { showRecord(); status(""); });
+byId("category").addEventListener("change", () => fillTasks());
+byId("article").addEventListener("submit", event => {
+  event.preventDefault();
+  run(async () => {
+    const fields = Object.fromEntries(
+      ["title", "category", "sub", "wechatUrl", "paperUrl"].map(id => [id, byId(id).value]),
+    );
+    const saved = await request("/save", {...fields, revision, file: byId("record").value});
+    await load(saved.file);
+    status("已保存到本地，可提交并推送。");
+  });
+});
+byId("publish").addEventListener("click", () => run(async () => {
+  status("正在提交并推送到 GitHub…");
+  const result = await request("/publish", {});
+  status(result.message);
+}));
+run(async () => { await load(); status(""); });
+</script>
+</body>
+</html>

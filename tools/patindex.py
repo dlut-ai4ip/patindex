@@ -37,9 +37,11 @@ def validate(rows):
         if not isinstance(name, str) or not IDENTIFIER.fullmatch(name) or name in ids:
             raise ValueError(f"第 {number} 条记录的标识无效或重复：{name!r}")
         ids.add(name)
-        for field in ("title", "category", "sub", "impact"):
+        for field in ("title", "category", "sub"):
             if not isinstance(row[field], str) or not row[field].strip():
                 raise ValueError(f"{name} 缺少 {field}。")
+        if not isinstance(row["impact"], str):
+            raise ValueError(f"{name} 的实务影响须为文字，可留空。")
         tags = row["tags"]
         if not isinstance(tags, list) or any(not isinstance(tag, str) or not tag.strip() for tag in tags):
             raise ValueError(f"{name} 的 tags 必须是字符串数组。")

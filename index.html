@@ -222,7 +222,8 @@ function render(){
  byId("articles").innerHTML=selected.map(r=>{
    const title=articleLink(r.wechatUrl||r.paperUrl,r.title);
    const paper=r.wechatUrl?articleLink(r.paperUrl,"查看原文","paper-link"):"";
-   return '<div class="article"><div class="article-heading">'+title+paper+'</div><div class="small"><span class="pill">'+esc(r.category)+'</span><span class="pill">'+esc(r.sub)+'</span>'+r.tags.map(t=>'<span class="pill">'+esc(t)+'</span>').join("")+'</div><p class="impact"><strong>实务影响</strong>'+esc(r.impact)+'</p></div>';
+   const impact=r.impact?'<p class="impact"><strong>实务影响</strong>'+esc(r.impact)+'</p>':"";
+   return '<div class="article"><div class="article-heading">'+title+paper+'</div><div class="small"><span class="pill">'+esc(r.category)+'</span><span class="pill">'+esc(r.sub)+'</span>'+r.tags.map(t=>'<span class="pill">'+esc(t)+'</span>').join("")+'</div>'+impact+'</div>';
  }).join("")||'<p>当前筛选没有匹配文章。</p>';
 }
 for(const id of ["sub","tag","publication","query"])byId(id).addEventListener("input",render);

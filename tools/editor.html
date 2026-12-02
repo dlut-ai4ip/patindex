@@ -19,15 +19,22 @@ form{display:grid;gap:16px;margin-top:18px;padding:clamp(14px,4vw,24px);border:1
 button{padding:7px 12px;border:1px solid var(--line);border-radius:5px;background:var(--white);color:var(--ink);cursor:pointer}
 button[type=submit]{background:var(--ink);color:var(--white);border-color:var(--ink)}
 button:disabled{opacity:.6;cursor:default}
-small,#status{color:var(--muted);font-weight:400}
+small,#status,#configuration-state{color:var(--muted);font-weight:400}
 #status{white-space:pre-wrap;overflow-wrap:anywhere}
-#status.error{color:#9b2730}
+#status.error,#configuration-state.error{color:#9b2730}
+.configuration{margin-bottom:20px;padding:12px 16px;border:1px solid var(--line);border-radius:8px}
+.configuration p{margin:8px 0 0;white-space:pre-line}
+.configuration button{font-size:.875rem}
 @media(max-width:480px){.row{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <main>
 <h1>PatIndex 文章编辑器</h1>
+<section class="configuration" aria-label="发布配置">
+  <button id="check" type="button" disabled>检查 GitHub 推送</button>
+  <p id="configuration-state" role="status">正在检查本机 Git 配置…</p>
+</section>
 <label>选择要编辑的文章<select id="record" disabled><option value="">新增文章</option></select></label>
 <form id="article">
   <label>文章标题<input id="title" required></label>
@@ -59,6 +66,7 @@ function status(message, error = false) {
 function setBusy(value) {
   busy = value;
   for (const id of ["save", "publish", "record"]) byId(id).disabled = value || !revision;
+  byId("check").disabled = value;
 }
 
 function fillSelect(id, options, placeholder, selected = "") {
@@ -113,6 +121,20 @@ async function run(task) {
   }
 }
 
+async function checkConfiguration(remote = false) {
+  const element = byId("configuration-state");
+  element.classList.remove("error");
+  element.textContent = remote ? "正在检查 GitHub 推送配置…" : "正在检查本机 Git 配置…";
+  try {
+    const result = await request("/check", remote ? {} : undefined);
+    element.textContent = [result.message, result.warning].filter(Boolean).join("\n");
+  } catch (error) {
+    element.textContent = error.message;
+    element.classList.add("error");
+  }
+}
+
+byId("check").addEventListener("click", () => run(() => checkConfiguration(true)));
 byId("record").addEventListener("change", () => { showRecord(); status(""); });
 byId("category").addEventListener("change", () => fillTasks());
 byId("article").addEventListener("submit", event => {
@@ -131,7 +153,11 @@ byId("publish").addEventListener("click", () => run(async () => {
   const result = await request("/publish", {});
   status(result.message);
 }));
-run(async () => { await load(); status(""); });
+run(async () => {
+  await checkConfiguration();
+  await load();
+  status("");
+});
 </script>
 </body>
 </html>

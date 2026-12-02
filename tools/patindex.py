@@ -135,9 +135,28 @@ def git(*args, capture=False):
     return result.stdout.strip() if capture else None
 
 
-def publish(message):
+def require_publish_repo():
+    try:
+        root = git("rev-parse", "--show-toplevel", capture=True)
+    except subprocess.CalledProcessError:
+        raise ValueError("请先用 Git 克隆 PatIndex 仓库，再运行编辑器。") from None
+    if Path(root).resolve() != ROOT:
+        raise ValueError("请在独立克隆的 PatIndex 仓库中运行编辑器。")
     if git("branch", "--show-current", capture=True) != "main":
-        raise ValueError("请在发布仓库的 main 分支上执行 publish。")
+        raise ValueError("请切换到发布仓库的 main 分支。")
+    try:
+        git("remote", "get-url", "--push", "origin", capture=True)
+    except subprocess.CalledProcessError:
+        raise ValueError("仓库未配置 origin，请从 GitHub 克隆 PatIndex。") from None
+    try:
+        git("var", "GIT_AUTHOR_IDENT", capture=True)
+        git("var", "GIT_COMMITTER_IDENT", capture=True)
+    except subprocess.CalledProcessError:
+        raise ValueError("请先在本仓库配置 Git 的 user.name 和 user.email。") from None
+
+
+def publish(message):
+    require_publish_repo()
     if git("status", "--porcelain", "--", DATA.name, capture=True):
         git("diff", "HEAD", "--stat", "--", DATA.name)
         git("commit", "--only", "-m", message, "--", DATA.name)

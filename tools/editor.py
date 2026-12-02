@@ -11,7 +11,41 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from uuid import uuid4
 
-from patindex import DATA, ROOT, save, validate
+from patindex import DATA, ROOT, require_publish_repo, save, validate
+
+
+def check_publish(remote=False):
+    try:
+        require_publish_repo()
+    except FileNotFoundError:
+        raise ValueError("找不到 Git。安装 Git 后，请重新打开编辑器。") from None
+    missing_identity = any(
+        subprocess.run(["git", "config", "--get", key], cwd=ROOT, capture_output=True).returncode
+        for key in ("user.name", "user.email")
+    )
+    warning = "Git 正在使用自动生成的提交身份，可在仓库设置 user.name 和 user.email。" if missing_identity else ""
+    if not remote:
+        return {"message": "本机 Git 与仓库配置正常。可点「检查 GitHub 推送」核对登录和远端。", "warning": warning}
+
+    try:
+        result = subprocess.run(
+            ["git", "push", "--dry-run", "--porcelain", "origin", "main"],
+            cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace",
+            env={**os.environ, "GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "Never"}, timeout=20,
+        )
+    except subprocess.TimeoutExpired:
+        raise ValueError("GitHub 检查超时。请确认网络及 Git 登录后重试。") from None
+    if result.returncode:
+        output = result.stderr + result.stdout
+        if any(reason in output.lower() for reason in ("non-fast-forward", "fetch first", "[rejected]")):
+            raise ValueError("远端 main 有需要先同步的更新。请拉取并合并后重试。")
+        if "could not resolve" in output.lower() or "timed out" in output.lower():
+            raise ValueError("无法连接 GitHub，请检查网络后重试。")
+        raise ValueError("GitHub 推送试跑失败。请确认已登录 GitHub，并拥有此仓库的写权限。")
+    return {
+        "message": "GitHub 推送试跑通过。正式推送仍受仓库的分支保护规则约束。",
+        "warning": warning,
+    }
 
 
 def digest(data):
@@ -84,6 +118,11 @@ class Handler(BaseHTTPRequestHandler):
                 self.as_json(200, {"rows": rows, "revision": digest(raw)})
             except (OSError, ValueError) as error:
                 self.as_json(500, {"error": str(error)})
+        elif self.path == "/check":
+            try:
+                self.as_json(200, check_publish())
+            except (OSError, ValueError) as error:
+                self.as_json(400, {"error": str(error)})
         else:
             self.send_error(404)
 
@@ -100,6 +139,8 @@ class Handler(BaseHTTPRequestHandler):
             payload = json.loads(self.rfile.read(length))
             if self.path == "/save":
                 self.as_json(200, {"file": update(payload)})
+            elif self.path == "/check":
+                self.as_json(200, check_publish(remote=True))
             elif self.path == "/publish":
                 publish()
                 self.as_json(200, {"message": "已推送，GitHub Pages 将自动部署。"})

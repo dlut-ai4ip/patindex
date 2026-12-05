@@ -555,6 +555,18 @@
     "wechatUrl": "https://mp.weixin.qq.com/s/gWFoZq_Gk7wWWuPTv0lw8Q"
   },
   {
+    "title": "专利被提无效，为什么维持有效后反而更容易成交？",
+    "file": "long2025_cie_patent_validity_trade.md",
+    "category": "许可与交易",
+    "sub": "估值与成交",
+    "tags": [
+      "专利无效"
+    ],
+    "impact": "与同年授权、技术相似且未进入无效程序的专利相比，首次无效后全部或部分维持有效的专利转让和许可次数上升，涉及新买方的交易更活跃。",
+    "paperUrl": "https://doi.org/10.19581/j.cnki.ciejournal.2025.07.003",
+    "wechatUrl": null
+  },
+  {
     "title": "声明即必要？RP顶刊拆解13家标准组织：披露规则如何悄悄改变专利声明的水分",
     "file": "bekkers2023_respol_disclosure_rules_seps.md",
     "category": "许可与交易",

@@ -579,6 +579,16 @@
     "wechatUrl": null
   },
   {
+    "title": "创业公司倒闭后，买家是只买专利，还是连发明人一起招？",
+    "file": "serrano2025_startup_patent_redeployment.md",
+    "category": "许可与交易",
+    "sub": "估值与成交",
+    "tags": [],
+    "impact": "停业后的创业公司专利多以单独转让方式成交。专利组合越依赖原企业，发明人随专利进入买方和未售出的情况越常见。",
+    "paperUrl": "https://doi.org/10.1002/smj.3644",
+    "wechatUrl": null
+  },
+  {
     "title": "声明即必要？RP顶刊拆解13家标准组织：披露规则如何悄悄改变专利声明的水分",
     "file": "bekkers2023_respol_disclosure_rules_seps.md",
     "category": "许可与交易",
@@ -803,6 +813,18 @@
     "wechatUrl": "https://mp.weixin.qq.com/s/hCEKjy-SWnHu7UTMYlLk5Q"
   },
   {
+    "title": "颠覆性专利真的变少了？补回 1976 年前的引文再算一次",
+    "file": "macher2024_patent_disruption.md",
+    "category": "专利研究与产业观察",
+    "sub": "专利质量与计量",
+    "tags": [
+      "专利计量"
+    ],
+    "impact": "补回1976年前的引文后，美国专利的平均颠覆性指数降幅大幅缩小，跨年份和跨技术领域比较时需核对引文覆盖范围。",
+    "paperUrl": "https://doi.org/10.1016/j.respol.2024.104992",
+    "wechatUrl": null
+  },
+  {
     "title": "削弱专利真能激发竞争？JFE大模型实证：保护一旦坍塌，大企业逆势扩张，小企业利润暴跌43.7%退守保密",
     "file": "acikalin2026_jfe_ip_protection_lost.md",
     "category": "专利研究与产业观察",
@@ -860,6 +882,16 @@
     "tags": [],
     "impact": "美国联邦地区法院历史案件中，权利人胜率随挑战者的美国或外国身份而变化。进行跨境诉讼评估时可按当事方角色和对手身份分组比较。",
     "paperUrl": "https://doi.org/10.1002/smj.3658",
+    "wechatUrl": null
+  },
+  {
+    "title": "一场专利官司，为什么连没被告的同行也改了研发方向？",
+    "file": "huang2024_npe_litigation_innovation.md",
+    "category": "专利研究与产业观察",
+    "sub": "政策、司法与创新",
+    "tags": [],
+    "impact": "首次被非实施实体起诉后，被诉企业新专利的自引占比上升，其专利收到的外部引文占比下降，反映被诉企业及外部创新者的技术跟进方向可能变化。",
+    "paperUrl": "https://doi.org/10.1002/smj.3606",
     "wechatUrl": null
   },
   {

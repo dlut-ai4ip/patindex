@@ -1035,5 +1035,18 @@
     "impact": "团队结构会影响发明人离职后的知识流动，研发组织可结合项目的知识分工做风险评估。",
     "paperUrl": "https://doi.org/10.1016/j.respol.2026.105548",
     "wechatUrl": "https://mp.weixin.qq.com/s/uhj6QmWIorGfnZvR6opZow"
+  },
+  {
+    "title": "打乱权利要求的引用关系，AI 的涉诉预测为什么没怎么掉分？",
+    "file": "arai2026_claim_structure_litigation.md",
+    "category": "无效与诉讼",
+    "sub": "涉诉风险筛查",
+    "tags": [
+      "AI实务",
+      "技术类文献"
+    ],
+    "impact": "在美国专利五年涉诉风险排序中，真实权项引用相较随机引用或无边重训的 AUC-ROC 略高，但差异的置信区间都跨零。验收筛查工具时，可分别检验模型对连线的依赖和正确引用的增益。",
+    "paperUrl": "https://arxiv.org/abs/2608.21924v2",
+    "wechatUrl": null
   }
 ]
